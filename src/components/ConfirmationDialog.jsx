@@ -2,20 +2,24 @@ import React, { useState } from 'react';
 import styled from 'styled-components';
 import { useAIAssistant } from '../contexts/AIAssistantContext';
 import ChangePreview from './ChangePreview';
+import { useModalViewportLock } from '../utils/useModalViewportLock';
 
 // 確認對話框遮罩
 const DialogOverlay = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 10001;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  box-sizing: border-box;
+  padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
+    calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 `;
 
 // 確認對話框容器
@@ -25,7 +29,7 @@ const DialogContainer = styled.div`
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
   max-width: 600px;
   width: 100%;
-  max-height: 80vh;
+  max-height: calc(var(--app-viewport-height, 100vh) - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -192,6 +196,8 @@ const ConfirmationDialog = () => {
 
   const [processingChanges, setProcessingChanges] = useState(new Set());
   const [processedChanges, setProcessedChanges] = useState(new Set());
+
+  useModalViewportLock(Boolean(showConfirmation && pendingChanges?.length));
 
   // 處理單個變更確認
   const handleApproveChange = async (change) => {

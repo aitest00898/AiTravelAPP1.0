@@ -16,6 +16,16 @@ body,
   -webkit-text-size-adjust: 100%;
 }
 
+:root {
+  --app-viewport-height: 100vh;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --app-viewport-height: 100dvh;
+  }
+}
+
 html {
   overscroll-behavior-x: none;
 }
@@ -25,6 +35,12 @@ body {
   line-height: 1.6;
   color: #333;
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+html.modal-open,
+body.modal-open {
+  overscroll-behavior: none;
 }
 
 h1, h2, h3, h4, h5, h6 {

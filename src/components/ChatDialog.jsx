@@ -4,13 +4,14 @@ import { useAIAssistant } from '../contexts/AIAssistantContext';
 import aiService, { AIServiceError } from '../services/aiService';
 import { networkMonitor, getNetworkDiagnostics, formatDiagnosticsForDisplay } from '../utils/networkUtils';
 import MarkdownRenderer from './MarkdownRenderer';
+import { useModalViewportLock } from '../utils/useModalViewportLock';
 
 // 對話框容器
 const DialogContainer = styled.div`
   position: fixed;
   z-index: 10000;
   width: 350px;
-  max-height: 500px;
+  max-height: calc(var(--app-viewport-height, 100vh) - 2rem);
   background-color: var(--theme-1, white);
   border: 1px solid var(--theme-3, #ddd);
   border-radius: 12px;
@@ -21,7 +22,7 @@ const DialogContainer = styled.div`
   
   @media (max-width: 768px) {
     width: calc(100vw - 2rem);
-    max-height: 60vh;
+    max-height: calc(var(--app-viewport-height, 100vh) - 2rem);
     left: 1rem !important;
     right: 1rem !important;
   }
@@ -438,6 +439,8 @@ const ChatDialog = () => {
     MESSAGE_TYPES
   } = useAIAssistant();
 
+  useModalViewportLock(isOpen);
+
   const [inputValue, setInputValue] = React.useState('');
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [networkStatus, setNetworkStatus] = React.useState(networkMonitor.getStatus());
@@ -455,8 +458,9 @@ const ChatDialog = () => {
       if (messages.length === 0) {
         scrollToBottom();
       }
-      // 聚焦輸入框
+      // 桌面版開啟時聚焦輸入框；行動版避免自動叫出鍵盤造成視窗跳動，讓使用者主動點選輸入欄位。
       setTimeout(() => {
+        if (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches) return;
         inputRef.current?.focus();
       }, 100);
     }
@@ -595,8 +599,10 @@ const ChatDialog = () => {
 
   // 計算對話框位置
   const getDialogPosition = () => {
-    const dialogWidth = window.innerWidth <= 768 ? window.innerWidth - 32 : 350;
-    const dialogHeight = 500;
+    const viewportWidth = window.visualViewport?.width || window.innerWidth;
+    const viewportHeight = window.visualViewport?.height || window.innerHeight;
+    const dialogWidth = viewportWidth <= 768 ? viewportWidth - 32 : 350;
+    const dialogHeight = Math.min(500, viewportHeight - 32);
     
     let left = position.x - dialogWidth - 10; // 預設顯示在按鈕左側
     let top = position.y - dialogHeight / 2;
@@ -608,8 +614,8 @@ const ChatDialog = () => {
     if (top < 10) {
       top = 10;
     }
-    if (top + dialogHeight > window.innerHeight - 10) {
-      top = window.innerHeight - dialogHeight - 10;
+    if (top + dialogHeight > viewportHeight - 10) {
+      top = viewportHeight - dialogHeight - 10;
     }
     
     return { left, top };

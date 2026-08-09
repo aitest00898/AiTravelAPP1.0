@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import styled, { createGlobalStyle } from 'styled-components';
+import styled from 'styled-components';
 import { useTrip } from '../contexts/TripContext';
 import airportsData from '../data/airports.json';
+import { useModalViewportLock } from '../utils/useModalViewportLock';
 
 // --- Styled Components using CSS Variables ---
-
-const GlobalStyle = createGlobalStyle` body.modal-open { overflow: hidden; } `;
 
 const Container = styled.div` 
   padding: 1rem; 
@@ -69,8 +68,18 @@ const EmptyCard = styled(TripCard)`
   font-size: var(--font-size-body);
 `;
 const TripForm = styled.form`
-  display: flex; flex-direction: column; gap: 1rem;
-  max-height: 80vh; overflow-y: auto; padding-right: 1rem;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  gap: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding-right: 1rem;
+  padding-bottom: 1rem;
 `;
 const FormSection = styled.div` margin-top: 1.5rem; border-top: 1px solid #eee; padding-top: 1rem; `;
 const FormRow = styled.div`
@@ -156,13 +165,37 @@ const FloatingActionButton = styled.button`
   &:hover { background-color: #2980b9; transform: scale(1.1); }
 `;
 const ModalBackdrop = styled.div`
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); display: flex; justify-content: center;
-  align-items: center; z-index: 1500;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: var(--app-viewport-height, 100vh);
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1500;
+  box-sizing: border-box;
+  padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
+    calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 `;
 const ModalContent = styled.div`
-  background-color: white; padding: 2rem; border-radius: 8px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3); width: 90%; max-width: 700px; position: relative;
+  background-color: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  width: 90%;
+  max-width: 700px;
+  max-height: calc(var(--app-viewport-height, 100vh) - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  box-sizing: border-box;
 `;
 const CloseButton = styled.button`
   position: absolute; top: 10px; right: 10px; background: transparent; border: none;
@@ -266,16 +299,8 @@ const TripManagement = () => {
   const [isEditingFlight, setIsEditingFlight] = useState(false);
   const [editingFlightId, setEditingFlightId] = useState(null);
 
-  useEffect(() => {
-    const bodyClassList = document.body.classList;
-    const hasModalOpen = isModalOpen || isChoiceModalOpen || isAiModalOpen || isAiSupplementModalOpen;
-    if (hasModalOpen) {
-      bodyClassList.add('modal-open');
-    } else {
-      bodyClassList.remove('modal-open');
-    }
-    return () => bodyClassList.remove('modal-open');
-  }, [isModalOpen, isChoiceModalOpen, isAiModalOpen, isAiSupplementModalOpen]);
+  const hasModalOpen = isModalOpen || isChoiceModalOpen || isAiModalOpen || isAiSupplementModalOpen;
+  useModalViewportLock(hasModalOpen);
 
   // 卡片選定邏輯：監聽滾動事件，自動選定中間的卡片
   useEffect(() => {
@@ -777,7 +802,6 @@ const TripManagement = () => {
 
   return (
     <>
-      <GlobalStyle />
       <Container>
         {toast.show && (
           <ToastBackdrop>
