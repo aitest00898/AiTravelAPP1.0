@@ -58,6 +58,16 @@ const Header = styled.header`
   text-align: center;
 `;
 
+const AppLogo = styled.img`
+  width: 52px;
+  height: 52px;
+  display: block;
+  margin: 0 auto 0.5rem;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+`;
+
 const MainContent = styled.main`
   flex: 1;
   padding: 1rem;
@@ -174,6 +184,10 @@ function App() {
         <FontStyleInjector /> {/* 在這裡注入全域字體樣式 */}
         <AppContainer>
         <Header>
+          <AppLogo
+            src={`${import.meta.env.BASE_URL}app-logo.jpg`}
+            alt="旅遊應用程序 logo"
+          />
           <h1>旅遊應用程序 v1.2Ai</h1>
         </Header>
         
