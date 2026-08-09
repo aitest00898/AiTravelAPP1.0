@@ -71,29 +71,56 @@ const TripForm = styled.form`
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
   max-height: 100%;
   gap: 1rem;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   padding-right: 1rem;
   padding-bottom: 1rem;
 `;
-const FormSection = styled.div` margin-top: 1.5rem; border-top: 1px solid #eee; padding-top: 1rem; `;
+const FormSection = styled.div`
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 1.5rem;
+  border-top: 1px solid #eee;
+  padding-top: 1rem;
+`;
 const FormRow = styled.div`
-  display: flex; gap: 1rem; margin-bottom: 1rem;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  gap: 1rem;
+  margin-bottom: 1rem;
   @media (max-width: 768px) { flex-direction: column; gap: 0.5rem; }
 `;
 const FormGroup = styled.div`
-  flex: 1; margin-bottom: 0.5rem; position: relative;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0.5rem;
+  position: relative;
   label { 
     display: block; margin-bottom: 0.5rem; font-weight: bold; 
     font-size: var(--font-size-label);
   }
   input, select, textarea {
-    width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
     background-color: ${props => props.$editing ? '#fff8e6' : '#f9f9f9'};
     transition: background-color 0.3s ease; box-sizing: border-box;
     font-size: var(--font-size-body);
@@ -189,6 +216,7 @@ const ModalContent = styled.div`
   box-shadow: 0 5px 15px rgba(0,0,0,0.3);
   width: 90%;
   max-width: 700px;
+  min-width: 0;
   max-height: calc(var(--app-viewport-height, 100vh) - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   min-height: 0;
   position: relative;
@@ -201,8 +229,12 @@ const ModalContent = styled.div`
 `;
 const ModalScrollArea = styled.div`
   flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;

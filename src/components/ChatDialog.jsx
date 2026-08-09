@@ -98,6 +98,7 @@ const CloseButton = styled.button`
 const MessagesContainer = styled.div`
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1rem;
   max-height: 300px;
   touch-action: pan-y; /* 只允許垂直滾動 */
@@ -262,11 +263,17 @@ const InputContainer = styled.div`
   border-top: 1px solid var(--theme-3, #ddd);
   padding: 1rem;
   display: flex;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   gap: 0.5rem;
 `;
 
 const MessageInput = styled.input`
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.75rem;
   border: 1px solid var(--theme-3, #ddd);
   border-radius: 20px;

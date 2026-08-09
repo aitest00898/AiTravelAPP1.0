@@ -51,13 +51,29 @@ button, input, select, textarea {
   font-family: inherit;
 }
 
+form {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
 /* 表單元素樣式 */
 input, textarea, select {
   padding: 0.5rem;
   border: 1px solid #ddd;
   border-radius: 4px;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
   margin-bottom: 1rem;
+}
+
+textarea {
+  resize: vertical;
 }
 
 button {

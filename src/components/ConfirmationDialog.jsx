@@ -88,6 +88,7 @@ const CloseButton = styled.button`
 const DialogContent = styled.div`
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 1.5rem;
   touch-action: pan-y; /* 只允許垂直滾動 */
   
