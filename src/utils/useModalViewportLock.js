@@ -56,7 +56,6 @@ const lockViewport = () => {
     body.style.setProperty('right', '0');
     body.style.setProperty('width', '100%');
     body.style.setProperty('overflow', 'hidden');
-    body.style.setProperty('touch-action', 'none');
     body.style.setProperty('overscroll-behavior', 'none');
     documentElement.style.setProperty('overscroll-behavior', 'none');
   }

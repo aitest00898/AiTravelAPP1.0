@@ -177,7 +177,7 @@ const ModalBackdrop = styled.div`
   box-sizing: border-box;
   padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
     calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
@@ -194,8 +194,18 @@ const ModalContent = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   box-sizing: border-box;
+`;
+const ModalScrollArea = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 `;
 const CloseButton = styled.button`
   position: absolute; top: 10px; right: 10px; background: transparent; border: none;
@@ -876,20 +886,22 @@ const TripManagement = () => {
           <ModalBackdrop onClick={closeAiModal}>
             <ModalContent onClick={e => e.stopPropagation()}>
               <CloseButton onClick={closeAiModal}>&times;</CloseButton>
-              <h3>AI 辨識行程</h3>
-              <p style={{ margin: '1rem 0', color: '#666' }}>請在下方貼上您的行程文字，AI 將嘗試自動為您分析並填入表單。<br/>建議可以使用Gemini或ChatGPT等App將各種旅遊文件整理成有條理的文字資訊貼於下方</p>
-              <textarea
-                style={{ width: '100%', minHeight: '250px', marginTop: '1rem', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px', fontSize: '1rem', boxSizing: 'border-box' }}
-                value={aiInputText}
-                onChange={(e) => setAiInputText(e.target.value)}
-                placeholder="例如：&#10;- 航班：中華航空 CI751 8/15 09:20 TPE -> SIN&#10;- 飯店：濱海灣金沙酒店 8/15-8/18&#10;- 活動：8/16 早上 10:00 環球影城"
-              />
-              <ButtonGroup>
-                <Button type="button" onClick={closeAiModal} disabled={isAiLoading}>取消</Button>
-                <Button type="button" onClick={handleAiSubmit} $primary disabled={isAiLoading}>
-                  {isAiLoading ? '辨識中...' : '開始辨識'}
-                </Button>
-              </ButtonGroup>
+              <ModalScrollArea>
+                <h3>AI 辨識行程</h3>
+                <p style={{ margin: '1rem 0', color: '#666' }}>請在下方貼上您的行程文字，AI 將嘗試自動為您分析並填入表單。<br/>建議可以使用Gemini或ChatGPT等App將各種旅遊文件整理成有條理的文字資訊貼於下方</p>
+                <textarea
+                  style={{ width: '100%', minHeight: '250px', marginTop: '1rem', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px', fontSize: '1rem', boxSizing: 'border-box' }}
+                  value={aiInputText}
+                  onChange={(e) => setAiInputText(e.target.value)}
+                  placeholder="例如：&#10;- 航班：中華航空 CI751 8/15 09:20 TPE -> SIN&#10;- 飯店：濱海灣金沙酒店 8/15-8/18&#10;- 活動：8/16 早上 10:00 環球影城"
+                />
+                <ButtonGroup>
+                  <Button type="button" onClick={closeAiModal} disabled={isAiLoading}>取消</Button>
+                  <Button type="button" onClick={handleAiSubmit} $primary disabled={isAiLoading}>
+                    {isAiLoading ? '辨識中...' : '開始辨識'}
+                  </Button>
+                </ButtonGroup>
+              </ModalScrollArea>
             </ModalContent>
           </ModalBackdrop>
         )}
@@ -899,55 +911,57 @@ const TripManagement = () => {
           <ModalBackdrop onClick={closeAiSupplementModal}>
             <ModalContent onClick={e => e.stopPropagation()}>
               <CloseButton onClick={closeAiSupplementModal}>&times;</CloseButton>
-              <h3>Ai行程補充</h3>
-              <p style={{ margin: '1rem 0', color: '#666' }}>
-                請選擇要補充的行程，然後貼上要補充的行程文字，AI 將自動分析並添加至該行程的對應類別中。
-              </p>
-              
-              {trips.length === 0 ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#e74c3c' }}>
-                  <p>目前沒有任何行程，請先建立行程後再使用此功能。</p>
-                </div>
-              ) : (
-                <>
-                  <FormGroup>
-                    <label htmlFor="selectedTripForSupplement">選擇要補充的行程</label>
-                    <select
-                      id="selectedTripForSupplement"
-                      value={selectedTripForSupplement}
-                      onChange={(e) => setSelectedTripForSupplement(e.target.value)}
-                      style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px', fontSize: '1rem', boxSizing: 'border-box' }}
-                    >
-                      <option value="">-- 請選擇行程 --</option>
-                      {trips.map(trip => (
-                        <option key={trip.id} value={trip.id}>
-                          {trip.name} ({trip.startDate} 至 {trip.endDate})
-                        </option>
-                      ))}
-                    </select>
-                  </FormGroup>
-                  
-                  <FormGroup>
-                    <label htmlFor="aiSupplementText">補充的行程文字</label>
-                    <textarea
-                      id="aiSupplementText"
-                      style={{ width: '100%', minHeight: '250px', marginTop: '0.5rem', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px', fontSize: '1rem', boxSizing: 'border-box' }}
-                      value={aiSupplementText}
-                      onChange={(e) => setAiSupplementText(e.target.value)}
-                      placeholder="例如：&#10;- 航班：中華航空 CI751 8/15 09:20 TPE -> SIN&#10;- 飯店：濱海灣金沙酒店 8/15-8/18&#10;- 活動：8/16 早上 10:00 環球影城"
-                    />
-                  </FormGroup>
-                </>
-              )}
-              
-              <ButtonGroup>
-                <Button type="button" onClick={closeAiSupplementModal} disabled={isAiSupplementLoading}>取消</Button>
-                {trips.length > 0 && (
-                  <Button type="button" onClick={handleAiSupplementSubmit} $primary disabled={isAiSupplementLoading}>
-                    {isAiSupplementLoading ? '分析中...' : '開始補充'}
-                  </Button>
+              <ModalScrollArea>
+                <h3>Ai行程補充</h3>
+                <p style={{ margin: '1rem 0', color: '#666' }}>
+                  請選擇要補充的行程，然後貼上要補充的行程文字，AI 將自動分析並添加至該行程的對應類別中。
+                </p>
+
+                {trips.length === 0 ? (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: '#e74c3c' }}>
+                    <p>目前沒有任何行程，請先建立行程後再使用此功能。</p>
+                  </div>
+                ) : (
+                  <>
+                    <FormGroup>
+                      <label htmlFor="selectedTripForSupplement">選擇要補充的行程</label>
+                      <select
+                        id="selectedTripForSupplement"
+                        value={selectedTripForSupplement}
+                        onChange={(e) => setSelectedTripForSupplement(e.target.value)}
+                        style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '4px', fontSize: '1rem', boxSizing: 'border-box' }}
+                      >
+                        <option value="">-- 請選擇行程 --</option>
+                        {trips.map(trip => (
+                          <option key={trip.id} value={trip.id}>
+                            {trip.name} ({trip.startDate} 至 {trip.endDate})
+                          </option>
+                        ))}
+                      </select>
+                    </FormGroup>
+
+                    <FormGroup>
+                      <label htmlFor="aiSupplementText">補充的行程文字</label>
+                      <textarea
+                        id="aiSupplementText"
+                        style={{ width: '100%', minHeight: '250px', marginTop: '0.5rem', padding: '0.75rem', border: '1px solid #ccc', borderRadius: '4px', fontSize: '1rem', boxSizing: 'border-box' }}
+                        value={aiSupplementText}
+                        onChange={(e) => setAiSupplementText(e.target.value)}
+                        placeholder="例如：&#10;- 航班：中華航空 CI751 8/15 09:20 TPE -> SIN&#10;- 飯店：濱海灣金沙酒店 8/15-8/18&#10;- 活動：8/16 早上 10:00 環球影城"
+                      />
+                    </FormGroup>
+                  </>
                 )}
-              </ButtonGroup>
+
+                <ButtonGroup>
+                  <Button type="button" onClick={closeAiSupplementModal} disabled={isAiSupplementLoading}>取消</Button>
+                  {trips.length > 0 && (
+                    <Button type="button" onClick={handleAiSupplementSubmit} $primary disabled={isAiSupplementLoading}>
+                      {isAiSupplementLoading ? '分析中...' : '開始補充'}
+                    </Button>
+                  )}
+                </ButtonGroup>
+              </ModalScrollArea>
             </ModalContent>
           </ModalBackdrop>
         )}

@@ -70,7 +70,7 @@ const ModalBackdrop = styled.div`
   box-sizing: border-box;
   padding: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
     calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
@@ -87,7 +87,9 @@ const ModalContent = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   box-sizing: border-box;
 `;
 const CloseButton = styled.button`
