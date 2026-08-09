@@ -5,10 +5,26 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  overscroll-behavior-x: none;
+}
+
 body {
   font-family: 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.6;
   color: #333;
+  min-height: 100vh;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -55,5 +71,12 @@ button:hover {
 @media (max-width: 768px) {
   .hide-mobile {
     display: none;
+  }
+
+  /* iOS Safari 會放大小於 16px 的表單控件，造成聚焦後 viewport 改變。 */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }

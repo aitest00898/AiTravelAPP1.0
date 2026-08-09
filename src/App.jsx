@@ -1,25 +1,30 @@
 import { Routes, Route, NavLink } from 'react-router-dom';
 import styled, { createGlobalStyle } from 'styled-components';
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { useTrip, TripProvider } from './contexts/TripContext';
-import { AIAssistantProvider } from './contexts/AIAssistantContext';
+import { AIAssistantProvider, useAIAssistant } from './contexts/AIAssistantContext';
 
-// 頁面組件
-import TripManagement from './pages/TripManagement';
-import DailyItinerary from './pages/DailyItinerary';
-import HotelInfo from './pages/HotelInfo';
-import TravelTips from './pages/TravelTips';
-import PackingList from './pages/PackingList';
-import TravelNotes from './pages/TravelNotes';
-import DataManagement from './pages/DataManagement';
-import ExpenseTracker from './pages/ExpenseTracker';
-import Notes from './pages/Notes';
-import Settings from './pages/Settings';
+// 頁面組件按路由延遲載入，避免首頁一開始下載所有頁面的程式碼
+const TripManagement = lazy(() => import('./pages/TripManagement'));
+const DailyItinerary = lazy(() => import('./pages/DailyItinerary'));
+const HotelInfo = lazy(() => import('./pages/HotelInfo'));
+const TravelTips = lazy(() => import('./pages/TravelTips'));
+const PackingList = lazy(() => import('./pages/PackingList'));
+const TravelNotes = lazy(() => import('./pages/TravelNotes'));
+const DataManagement = lazy(() => import('./pages/DataManagement'));
+const ExpenseTracker = lazy(() => import('./pages/ExpenseTracker'));
+const Notes = lazy(() => import('./pages/Notes'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 // AI助手組件
 import FloatingButton from './components/FloatingButton';
-import ChatDialog from './components/ChatDialog';
 import ConfirmationDialog from './components/ConfirmationDialog';
+const ChatDialog = lazy(() => import('./components/ChatDialog'));
+
+const AssistantDialog = () => {
+  const { isOpen } = useAIAssistant();
+  return isOpen ? <ChatDialog /> : null;
+};
 
 // --- 新增：全域字體樣式注入器 ---
 const GlobalFontStyles = createGlobalStyle`
@@ -61,6 +66,13 @@ const MainContent = styled.main`
   @media (max-width: 768px) {
     padding: 0.8rem 0.5rem;
   }
+`;
+
+const RouteLoading = styled.div`
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+  color: #6b7280;
 `;
 
 const Navigation = styled.nav`
@@ -176,11 +188,13 @@ function App() {
         </Navigation>
         
         <MainContent>
-          <Routes>
-            {availablePages.map(page => (
-              <Route key={page.id} path={page.path} element={<page.component />} />
-            ))}
-          </Routes>
+          <Suspense fallback={<RouteLoading role="status" aria-live="polite">載入頁面中…</RouteLoading>}>
+            <Routes>
+              {availablePages.map(page => (
+                <Route key={page.id} path={page.path} element={<page.component />} />
+              ))}
+            </Routes>
+          </Suspense>
         </MainContent>
         
         <Footer>
@@ -189,7 +203,9 @@ function App() {
         
         {/* AI助手浮動按鈕和對話框 */}
         <FloatingButton />
-        <ChatDialog />
+        <Suspense fallback={null}>
+          <AssistantDialog />
+        </Suspense>
         <ConfirmationDialog />
         </AppContainer>
       </AIAssistantProvider>

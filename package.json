@@ -9,6 +9,7 @@
     "dev:netlify": "cross-env NETLIFY_DEV=true netlify dev --target-port 5175 --port 8888",
     "dev:frontend-only": "vite",
     "build": "vite build && node scripts/copy-404.cjs",
+    "perf:report": "node scripts/performance-benchmark.mjs",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
