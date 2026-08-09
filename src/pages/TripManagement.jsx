@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useTrip } from '../contexts/TripContext';
 import airportsData from '../data/airports.json';
 import { useModalViewportLock } from '../utils/useModalViewportLock';
+import DateRangePicker from '../components/DateRangePicker';
 
 // --- Styled Components using CSS Variables ---
 
@@ -333,7 +334,7 @@ const TripManagement = () => {
   const [isAiSupplementLoading, setIsAiSupplementLoading] = useState(false);
 
   const initialTripState = { id: '', name: '', destination: '', startDate: '', endDate: '', description: '', flights: [], hotels: [], dailyItinerary: [] };
-  const initialFlightState = { date: '', airline: '', flightNumber: '', departureCity: '', arrivalCity: '', departureTime: '', arrivalTime: '', departureTimezone: 'UTC+8（中港澳台 / 中原標準）', arrivalTimezone: 'UTC+8（中港澳台 / 中原標準）', customAirline: '', duration: '' };
+  const initialFlightState = { date: '', arrivalDate: '', airline: '', flightNumber: '', departureCity: '', arrivalCity: '', departureTime: '', arrivalTime: '', departureTimezone: 'UTC+8（中港澳台 / 中原標準）', arrivalTimezone: 'UTC+8（中港澳台 / 中原標準）', customAirline: '', duration: '' };
 
   const [newTrip, setNewTrip] = useState(initialTripState);
   const [newFlight, setNewFlight] = useState(initialFlightState);
@@ -477,9 +478,25 @@ const TripManagement = () => {
     setNewTrip(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleTripDateRangeDone = ([startDate, endDate]) => {
+    setNewTrip(prev => ({
+      ...prev,
+      startDate: startDate || '',
+      endDate: endDate || ''
+    }));
+  };
+
   const handleFlightInputChange = (e) => {
     const { name, value } = e.target;
     setNewFlight(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleFlightDateRangeDone = ([departureDate, arrivalDate]) => {
+    setNewFlight(prev => ({
+      ...prev,
+      date: departureDate || '',
+      arrivalDate: arrivalDate || departureDate || ''
+    }));
   };
   
   const handleAutocompleteSelect = (name, value) => {
@@ -596,6 +613,11 @@ const TripManagement = () => {
   const timezoneOptions = generateTimezoneOptions();
 
   const sortFlights = (flights) => [...flights].sort((a, b) => new Date(a.date) - new Date(b.date) || (a.departureTime || '').localeCompare(b.departureTime || ''));
+  const getFlightDateLabel = (flight) => (
+    flight.arrivalDate && flight.arrivalDate !== flight.date
+      ? `${flight.date || ''} → ${flight.arrivalDate}`
+      : flight.date || ''
+  );
   const sortTrips = (tripsToSort) => [...tripsToSort].sort((a, b) => sortOrder === 'desc' ? new Date(b.startDate) - new Date(a.startDate) : new Date(a.startDate) - new Date(b.startDate));
   const toggleSortOrder = () => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc');
 
@@ -812,7 +834,11 @@ const TripManagement = () => {
   };
 
   const handleEditFlight = (flight) => {
-    setNewFlight(flight);
+    setNewFlight({
+      ...initialFlightState,
+      ...flight,
+      arrivalDate: flight.arrivalDate || flight.date || ''
+    });
     setIsEditingFlight(true);
     setEditingFlightId(flight.id);
   };
@@ -879,7 +905,7 @@ const TripManagement = () => {
                       <h5>✈️ 航班資訊</h5>
                       {sortFlights(trip.flights).map(flight => (
                         <FlightEntry key={flight.id}>
-                          <p><strong>{flight.date}</strong> - {flight.airline || 'N/A'} {flight.flightNumber || 'N/A'}</p>
+                          <p><strong>{getFlightDateLabel(flight)}</strong> - {flight.airline || 'N/A'} {flight.flightNumber || 'N/A'}</p>
                           <p>{flight.departureCity || 'N/A'} ({flight.departureTime || '--:--'}) → {flight.arrivalCity || 'N/A'} ({flight.arrivalTime || '--:--'})</p>
                           <p><i>飛行時間: {flight.duration || 'N/A'}</i></p>
                         </FlightEntry>
@@ -1023,6 +1049,15 @@ const TripManagement = () => {
                     <input type="date" id="endDate" name="endDate" value={newTrip.endDate} onChange={handleInputChange} required />
                   </FormGroup>
                 </FormRow>
+                <DateRangePicker
+                  startDate={newTrip.startDate}
+                  endDate={newTrip.endDate}
+                  onDone={handleTripDateRangeDone}
+                  title="選擇行程日期區間"
+                  startLabel="開始日期"
+                  endLabel="結束日期"
+                  buttonLabel="快速選擇行程日期區間"
+                />
                 <FormGroup $editing={isEditing}>
                   <label htmlFor="description">行程描述</label>
                   <textarea id="description" name="description" value={newTrip.description} onChange={handleInputChange} rows="3"></textarea>
@@ -1031,7 +1066,20 @@ const TripManagement = () => {
                 <FormSection>
                   <h4>{isEditingFlight ? '編輯航班資訊' : '航班資訊（選填）'}</h4>
                   <FormRow>
-                    <FormGroup $editing={isEditingFlight}><label>日期</label><input type="date" name="date" value={newFlight.date} onChange={handleFlightInputChange} /></FormGroup>
+                    <FormGroup $editing={isEditingFlight}><label>起飛日期</label><input type="date" name="date" value={newFlight.date} onChange={handleFlightInputChange} /></FormGroup>
+                    <FormGroup $editing={isEditingFlight}><label>降落日期</label><input type="date" name="arrivalDate" value={newFlight.arrivalDate || ''} onChange={handleFlightInputChange} /></FormGroup>
+                  </FormRow>
+                  <DateRangePicker
+                    startDate={newFlight.date}
+                    endDate={newFlight.arrivalDate || ''}
+                    onDone={handleFlightDateRangeDone}
+                    title="選擇起飛與降落日期"
+                    startLabel="起飛日期"
+                    endLabel="降落日期"
+                    buttonLabel="快速選擇起飛／降落日期"
+                    requireEndDate={false}
+                  />
+                  <FormRow>
                     <FormGroup $editing={isEditingFlight}><label>航空公司</label><select name="airline" value={newFlight.airline} onChange={handleFlightInputChange}><option value="">--選擇--</option>{taiwanAirlines.map(a => <option key={a} value={a}>{a}</option>)}</select></FormGroup>
                     {newFlight.airline === '其他' && <FormGroup $editing={isEditingFlight}><label>自定義</label><input type="text" name="customAirline" value={newFlight.customAirline} onChange={handleFlightInputChange} /></FormGroup>}
                   </FormRow>
@@ -1069,7 +1117,7 @@ const TripManagement = () => {
                         <tbody>
                           {sortFlights(newTrip.flights).map(f => (
                             <tr key={f.id} style={{backgroundColor: f.id === editingFlightId ? '#fff8e6' : 'transparent'}}>
-                              <td>{f.date}</td>
+                              <td>{getFlightDateLabel(f)}</td>
                               <td>{f.airline}<br/>{f.flightNumber}</td>
                               <td>{f.departureTime} - {f.arrivalTime}<br/><i>{f.duration}</i></td>
                               <td>

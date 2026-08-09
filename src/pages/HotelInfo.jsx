@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { useTrip } from '../contexts/TripContext'
 import { useModalViewportLock } from '../utils/useModalViewportLock'
+import DateRangePicker from '../components/DateRangePicker'
 
 const Container = styled.div`
   max-width: 800px;
@@ -143,6 +144,14 @@ const HotelInfo = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setNewHotel(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleHotelDateRangeDone = ([checkInDate, checkOutDate]) => {
+    setNewHotel(prev => ({
+      ...prev,
+      checkInDate: checkInDate || '',
+      checkOutDate: checkOutDate || ''
+    }));
   };
   
   const handleSubmit = (e) => {
@@ -348,6 +357,16 @@ const HotelInfo = () => {
                   required
                 />
               </div>
+
+              <DateRangePicker
+                startDate={newHotel.checkInDate}
+                endDate={newHotel.checkOutDate}
+                onDone={handleHotelDateRangeDone}
+                title="選擇入住與退房日期"
+                startLabel="入住日期"
+                endLabel="退房日期"
+                buttonLabel="快速選擇入住／退房日期"
+              />
               
               <div>
                 <label htmlFor="contact">聯絡方式</label>
