@@ -817,6 +817,10 @@ const TripManagement = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!newTrip.startDate || !newTrip.endDate) {
+      alert("請先選擇開始與結束日期。");
+      return;
+    }
     if (newTrip.startDate && newTrip.endDate && new Date(newTrip.endDate) < new Date(newTrip.startDate)) {
       alert("結束日期不能早於開始日期。");
       return;
@@ -1039,16 +1043,6 @@ const TripManagement = () => {
                   <label htmlFor="destination">目的地</label>
                   <input type="text" id="destination" name="destination" value={newTrip.destination} onChange={handleInputChange} required />
                 </FormGroup>
-                <FormRow>
-                  <FormGroup $editing={isEditing}>
-                    <label htmlFor="startDate">開始日期</label>
-                    <input type="date" id="startDate" name="startDate" value={newTrip.startDate} onChange={handleInputChange} required />
-                  </FormGroup>
-                  <FormGroup $editing={isEditing}>
-                    <label htmlFor="endDate">結束日期</label>
-                    <input type="date" id="endDate" name="endDate" value={newTrip.endDate} onChange={handleInputChange} required />
-                  </FormGroup>
-                </FormRow>
                 <DateRangePicker
                   startDate={newTrip.startDate}
                   endDate={newTrip.endDate}
@@ -1065,10 +1059,6 @@ const TripManagement = () => {
 
                 <FormSection>
                   <h4>{isEditingFlight ? '編輯航班資訊' : '航班資訊（選填）'}</h4>
-                  <FormRow>
-                    <FormGroup $editing={isEditingFlight}><label>起飛日期</label><input type="date" name="date" value={newFlight.date} onChange={handleFlightInputChange} /></FormGroup>
-                    <FormGroup $editing={isEditingFlight}><label>降落日期</label><input type="date" name="arrivalDate" value={newFlight.arrivalDate || ''} onChange={handleFlightInputChange} /></FormGroup>
-                  </FormRow>
                   <DateRangePicker
                     startDate={newFlight.date}
                     endDate={newFlight.arrivalDate || ''}

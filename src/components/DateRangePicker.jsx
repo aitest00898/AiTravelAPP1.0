@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import styled, { css } from 'styled-components';
 import { useModalViewportLock } from '../utils/useModalViewportLock';
 
@@ -104,21 +105,30 @@ const TriggerIcon = styled.span`
 
 const PickerBackdrop = styled.div`
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 2100;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  width: 100vw;
   height: var(--app-viewport-height, 100vh);
+  max-width: 100vw;
+  max-height: 100dvh;
+  min-width: 0;
+  min-height: 0;
   padding: calc(0.5rem + env(safe-area-inset-top)) calc(0.5rem + env(safe-area-inset-right))
     calc(0.5rem + env(safe-area-inset-bottom)) calc(0.5rem + env(safe-area-inset-left));
   background: rgba(15, 23, 42, 0.62);
+  overflow: hidden;
 `;
 
 const PickerPanel = styled.div`
-  width: min(100%, 520px);
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 1rem));
+  max-width: 100%;
   height: min(760px, calc(var(--app-viewport-height, 100vh) - 1rem));
+  max-height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -127,25 +137,61 @@ const PickerPanel = styled.div`
   background: #fff;
   box-shadow: 0 18px 50px rgba(15, 23, 42, 0.32);
   color: #172033;
+
+  @media (max-width: 520px) {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 12px;
+  }
 `;
 
 const PickerHeader = styled.div`
   flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   padding: 1rem 1rem 0;
   border-bottom: 1px solid #e5e7eb;
+
+  @media (max-width: 520px) {
+    padding: 0.75rem 0.75rem 0;
+  }
+
+  @media (max-height: 560px) {
+    padding-top: 0.5rem;
+  }
 `;
 
 const HeaderTop = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
   gap: 1rem;
   margin-bottom: 0.85rem;
+
+  @media (max-width: 520px) {
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  @media (max-height: 560px) {
+    margin-bottom: 0.4rem;
+  }
 `;
 
 const PickerTitle = styled.h2`
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 1.1rem;
+
+  @media (max-width: 520px) {
+    font-size: 1rem;
+  }
 `;
 
 const CloseButton = styled.button`
@@ -163,18 +209,38 @@ const CloseButton = styled.button`
   &:hover {
     background: #f1f5f9;
   }
+
+  @media (max-width: 520px) {
+    width: 32px;
+    height: 32px;
+    font-size: 1.35rem;
+  }
 `;
 
 const SelectionBar = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: stretch;
   gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
   padding-bottom: 1rem;
+
+  @media (max-width: 520px) {
+    gap: 0.25rem;
+    padding-bottom: 0.75rem;
+  }
+
+  @media (max-height: 560px) {
+    padding-bottom: 0.5rem;
+  }
 `;
 
 const SelectionItem = styled.button`
-  flex: 1 1 0;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
+  overflow: hidden;
   padding: 0.65rem 0.7rem;
   border: 1px solid #dbe3ee;
   border-radius: 9px;
@@ -189,23 +255,40 @@ const SelectionItem = styled.button`
     color: #1d4ed8;
     box-shadow: inset 0 0 0 1px #2563eb;
   `}
+
+  @media (max-width: 520px) {
+    padding: 0.55rem 0.5rem;
+  }
 `;
 
 const SelectionLabel = styled.span`
   display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin-bottom: 0.2rem;
   font-size: 0.72rem;
   font-weight: 600;
+
+  @media (max-width: 520px) {
+    font-size: 0.65rem;
+  }
 `;
 
 const SelectionValue = styled.span`
   display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #172033;
   font-size: 0.95rem;
   font-weight: 700;
+
+  @media (max-width: 520px) {
+    font-size: 0.84rem;
+  }
 `;
 
 const SelectionArrow = styled.span`
@@ -213,10 +296,17 @@ const SelectionArrow = styled.span`
   flex: 0 0 auto;
   color: #64748b;
   font-size: 1.15rem;
+
+  @media (max-width: 520px) {
+    font-size: 0.95rem;
+  }
 `;
 
 const CalendarViewport = styled.div`
+  box-sizing: border-box;
   flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -224,13 +314,27 @@ const CalendarViewport = styled.div`
   -webkit-overflow-scrolling: touch;
   padding: 0 1rem;
   touch-action: pan-y;
+
+  @media (max-width: 520px) {
+    padding: 0 0.5rem;
+  }
 `;
 
 const MonthSection = styled.section`
+  min-width: 0;
   padding: 1rem 0 1.25rem;
 
   & + & {
     border-top: 1px solid #eef2f7;
+  }
+
+  @media (max-width: 520px) {
+    padding: 0.75rem 0 1rem;
+  }
+
+  @media (max-height: 560px) {
+    padding-top: 0.6rem;
+    padding-bottom: 0.75rem;
   }
 `;
 
@@ -244,6 +348,8 @@ const MonthTitle = styled.h3`
 const WeekdayGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
   margin-bottom: 0.25rem;
   color: #94a3b8;
   font-size: 0.72rem;
@@ -254,16 +360,27 @@ const WeekdayGrid = styled.div`
 const CalendarGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
   row-gap: 0.2rem;
 `;
 
 const CalendarDay = styled.div`
   position: relative;
+  width: 100%;
   min-width: 0;
   height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
+
+  @media (max-width: 520px) {
+    height: 38px;
+  }
+
+  @media (max-height: 560px) {
+    height: 34px;
+  }
 
   ${({ $inRange }) => $inRange && css`
     &::before {
@@ -296,6 +413,7 @@ const CalendarDay = styled.div`
 const DayButton = styled.button`
   position: relative;
   z-index: 1;
+  max-width: 100%;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -306,6 +424,17 @@ const DayButton = styled.button`
   font-size: 0.9rem;
   line-height: 1;
   cursor: pointer;
+
+  @media (max-width: 520px) {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+  }
+
+  @media (max-height: 560px) {
+    width: 30px;
+    height: 30px;
+  }
 
   ${({ $isSelected }) => $isSelected && css`
     background: #1e3a5f;
@@ -326,9 +455,20 @@ const DayButton = styled.button`
 
 const PickerFooter = styled.div`
   flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   border-top: 1px solid #e5e7eb;
   background: #fff;
+
+  @media (max-width: 520px) {
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+  }
+
+  @media (max-height: 560px) {
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
 `;
 
 const DoneButton = styled.button`
@@ -341,6 +481,14 @@ const DoneButton = styled.button`
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
+
+  @media (max-width: 520px) {
+    min-height: 44px;
+  }
+
+  @media (max-height: 560px) {
+    min-height: 42px;
+  }
 
   &:disabled {
     background: #cbd5e1;
@@ -431,7 +579,7 @@ const DateRangePicker = ({
         <TriggerIcon aria-hidden="true">▣</TriggerIcon>
       </TriggerButton>
 
-      {isOpen && (
+      {isOpen && typeof document !== 'undefined' && createPortal(
         <PickerBackdrop role="dialog" aria-modal="true" aria-label={title} onClick={() => setIsOpen(false)}>
           <PickerPanel onClick={event => event.stopPropagation()}>
             <PickerHeader>
@@ -519,7 +667,8 @@ const DateRangePicker = ({
               </DoneButton>
             </PickerFooter>
           </PickerPanel>
-        </PickerBackdrop>
+        </PickerBackdrop>,
+        document.body
       )}
     </>
   );

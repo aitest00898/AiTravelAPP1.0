@@ -158,6 +158,14 @@ const HotelInfo = () => {
     e.preventDefault();
     
     if (!selectedTripId) return;
+    if (!newHotel.checkInDate || !newHotel.checkOutDate) {
+      alert('請先選擇入住與退房日期。');
+      return;
+    }
+    if (new Date(newHotel.checkOutDate) < new Date(newHotel.checkInDate)) {
+      alert('退房日期不能早於入住日期。');
+      return;
+    }
     
     setTrips(prevTrips => prevTrips.map(trip => {
       if (trip.id === selectedTripId) {
@@ -334,30 +342,6 @@ const HotelInfo = () => {
                 />
               </div>
               
-              <div>
-                <label htmlFor="checkInDate">入住日期</label>
-                <input
-                  type="date"
-                  id="checkInDate"
-                  name="checkInDate"
-                  value={newHotel.checkInDate}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-              
-              <div>
-                <label htmlFor="checkOutDate">退房日期</label>
-                <input
-                  type="date"
-                  id="checkOutDate"
-                  name="checkOutDate"
-                  value={newHotel.checkOutDate}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-
               <DateRangePicker
                 startDate={newHotel.checkInDate}
                 endDate={newHotel.checkOutDate}
